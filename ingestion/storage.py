@@ -6,6 +6,7 @@ import numpy as np
 from typing import Optional
 
 from core.hyperbolic import distance
+from core.vptree import VPTree
 
 logger = logging.getLogger("Store")
 
@@ -17,6 +18,7 @@ class CoordinateStore:
         self._emb_cache: list[np.ndarray] = []
         self._dirty = False
         self._deferred = 0
+        self._vp_index = VPTree([])
         self._load()
 
     def _load(self):
@@ -32,6 +34,7 @@ class CoordinateStore:
                         self._emb_cache.append(np.asarray(item["embedding"], dtype=np.float32))
                     except json.JSONDecodeError:
                         continue
+        self._rebuild_index()
         logger.info(f"Loaded {len(self._items)} items from {self.path}")
 
     def _flush(self):
@@ -53,6 +56,7 @@ class CoordinateStore:
                 self._store._deferred -= 1
                 if self._store._deferred == 0:
                     self._store._flush()
+                    self._store._rebuild_index()
         return _Defer(self)
 
     def store(self, text: str, embedding: list[float], rho: float, metadata: dict) -> str:
@@ -73,24 +77,30 @@ class CoordinateStore:
         self._dirty = True
         if self._deferred == 0 and len(self._items) % 10 == 0:
             self._flush()
+        if self._deferred == 0:
+            self._rebuild_index()
         return content_hash
 
     def flush(self):
         self._flush()
 
+    def _rebuild_index(self):
+        if self._items:
+            self._vp_index = VPTree([c for c in self._emb_cache])
+        else:
+            self._vp_index = VPTree([])
+
     def nearest(self, query: list[float], k: int = 10) -> list[dict]:
         if not self._items:
             return []
         q = np.asarray(query, dtype=np.float32)
-        scored = []
-        for i, item in enumerate(self._items):
-            d = float(distance(self._emb_cache[i], q))
-            scored.append((d, item))
-        scored.sort(key=lambda x: x[0])
+        vp_results = self._vp_index.nearest(q, k=k)
+        if not vp_results:
+            return []
         return [
-            {k: v for k, v in item.items() if k != "embedding"}
+            {k2: v2 for k2, v2 in self._items[idx].items() if k2 != "embedding"}
             | {"distance": round(d, 6)}
-            for d, item in scored[:k]
+            for d, idx in vp_results
         ]
 
     def count(self) -> int:

@@ -23,6 +23,9 @@ class Mempool:
     def all(self) -> list:
         return list(self._map.values())
 
+    def count(self) -> int:
+        return len(self._map)
+
     def _evict_lowest_fee(self):
         if not self._map:
             return

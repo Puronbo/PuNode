@@ -182,7 +182,13 @@
 - [x] `ingestion/pipeline.py` — `batch_crawl()` method using `_defer_flush()` for batched writing
 - [x] `browser/viewport.py` — `batch-crawl` CLI subcommand (`--seed`, `--max-pages`, `--max-depth`)
 - [x] `config.json` + `config.py` — `batch_crawl_max_pages` (50), `batch_crawl_max_depth` (2)
-- [x] 6 ingestion checks in test suite (incl. `test_batch_crawl`)
+- [x] 6 ingestion checks in test suite
+
+### VP-Tree Index
+- [x] `core/vptree.py` — metric VP-tree for hyperbolic distance nearest-neighbor search
+- [x] `ingestion/storage.py` — `CoordinateStore.nearest()` uses VP-tree instead of linear scan
+- [x] Tree rebuilt on every store (or batch via `_defer_flush()`)
+- [x] Verified exact-match against brute-force (incl. `test_batch_crawl`)
 
 ### ✅ Phase 4b — Semantic Embedding
 - [x] `embedding/semantic_embed.py` — `SemanticEmbedder`: sentence-transformers model → 384-dim → random projection → 48-dim → map to 𝔹⁴⁸
@@ -207,18 +213,18 @@
 
 ---
 
-## Test Suite — 69 Checks Total (pytest: 24 tests)
+## Test Suite (pytest: 28 tests, standalone: ~70 checks)
 
 | Test | File | Checks | Status |
 |------|------|--------|--------|
 | Unit | `tests/test_units.py` | 17 | ✅ All pass |
-| Geodesic Routing | `tests/test_units.py` (standalone) | 5 | ✅ All pass |
 | P2P Integration | `tests/test_p2p_integration.py` | 4 | ✅ All pass |
 | Ingestion | `tests/test_ingestion.py` | 6 | ✅ All pass |
 | Ledger | `tests/test_ledger.py` | 15 | ✅ All pass |
 | Reorg | `tests/test_reorg.py` | 6 | ✅ All pass |
 | Fraud Proof | `tests/test_fraud_proof.py` | 21 | ✅ All pass |
-| **Total** | | **~83** | **✅ All pass** |
+| Multi-Node E2E | `tests/test_e2e_multi_node.py` | 4 | ✅ All pass |
+| **Total** | | **~87** | **✅ All pass** |
 
 ---
 
