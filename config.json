@@ -1,0 +1,106 @@
+{
+  "network": {
+    "host": "127.0.0.1",
+    "port": 6001,
+    "k_bucket_size": 20,
+    "host_blacklist": []
+  },
+  "p2p": {
+    "pex_count": 8,
+    "refresh_interval_seconds": 30.0,
+    "stale_after_seconds": 120.0,
+    "blacklist_ttl_blocks": 100,
+    "commit_cache_ttl_seconds": 3600.0,
+    "max_concurrent_connections": 50,
+    "rate_limit_per_second": 20,
+    "lru_capacity": 100000,
+    "seen_hashes_capacity": 100000,
+    "seen_msg_ids_capacity": 50000,
+    "max_envelope_bytes": 1048576,
+    "send_retries": 3,
+    "send_recv_retries": 3,
+    "retry_backoff_seconds": 0.5
+  },
+  "timeouts": {
+    "stream_read_seconds": 10.0,
+    "send_connect_seconds": 2.0,
+    "send_drain_seconds": 2.0,
+    "send_and_recv_seconds": 5.0,
+    "send_recv_connect_seconds": 3.0,
+    "send_recv_drain_seconds": 3.0,
+    "client_read_seconds": 20.0,
+    "client_connect_seconds": 5.0,
+    "client_drain_seconds": 5.0,
+    "client_result_wait_seconds": 25.0,
+    "status_read_seconds": 10.0,
+    "status_connect_seconds": 5.0,
+    "status_drain_seconds": 5.0,
+    "status_response_wait_seconds": 10.0,
+    "inference_stale_seconds": 30
+  },
+  "intervals": {
+    "mining_loop_seconds": 5.0,
+    "inference_loop_seconds": 2.0
+  },
+  "consensus": {
+    "block_reward": 10.0,
+    "genesis_supply": 1000000.0,
+    "max_reorg_depth": 100,
+    "max_block_txs": 1000,
+    "rho_tolerance": 0.01,
+    "genesis_target_rho": 0.46
+  },
+  "mining": {
+    "target_rho": 0.46,
+    "max_nonce": 100000
+  },
+  "thresholds": {
+    "firewall": 0.85,
+    "firewall_fallback": 5.6,
+    "novelty_panic": 1.2
+  },
+  "fraud": {
+    "residual_tolerance": 0.0,
+    "slash_percent": 0.1,
+    "distance_threshold": 0.5,
+    "slash_corroboration_k": 3,
+    "corroboration_window_seconds": 3600.0
+  },
+  "inference": {
+    "quorum": 2,
+    "distance_threshold": 0.5
+  },
+  "mempool": {
+    "max_size": 5000
+  },
+  "validators": {
+    "enabled": false,
+    "pubkeys": []
+  },
+  "relay": {
+    "min_stake": 10.0,
+    "pool_fraction": 0.1,
+    "decay": 0.99,
+    "heartbeat_interval_seconds": 60.0,
+    "heartbeat_timeout_seconds": 300.0
+  },
+  "embedding": {
+    "mode": "semantic",
+    "model_name": "all-MiniLM-L6-v2"
+  },
+  "ingestion": {
+    "store_path": "ingested.jsonl",
+    "crawler_timeout": 15.0,
+    "crawler_max_concurrency": 5,
+    "max_text_length": 50000,
+    "batch_crawl_max_pages": 50,
+    "batch_crawl_max_depth": 2
+  },
+  "storage": {
+    "chain_file": "local_chain.json",
+    "state_file": "ledger_state.json",
+    "routing_table_file": "routing_table.json",
+    "identity_file": "node_identity.json",
+    "tls_cert_file": "node_tls.pem"
+  }
+}
