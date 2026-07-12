@@ -104,8 +104,12 @@ browser/viewport.py      # CLI viewport — embed query → render 𝔹⁴⁸ ne
 - [x] `main.py`, `browser/viewport.py` use configured embedder
 - [x] `requirements.txt`: `sentence-transformers>=3.0`
 
-### Remaining
-- [ ] Batch crawl mode (seed URL → recursive crawl → embed all)
+### Shipped (Phase 4c — batch crawl)
+- [x] `ingestion/crawler.py`: `_LinkExtractor`, `_extract_links()`, `crawl_recursive(seed, max_pages, max_depth)` with same-domain filtering, depth tracking, visited-set dedup
+- [x] `ingestion/pipeline.py`: `batch_crawl()` using `_defer_flush()` batching
+- [x] `browser/viewport.py`: `batch-crawl` CLI subcommand (`--seed`, `--max-pages`, `--max-depth`)
+- [x] `config.json` + `config.py`: `batch_crawl_max_pages` (50), `batch_crawl_max_depth` (2)
+- [x] 6 ingestion checks in test suite (incl. `test_batch_crawl`)
 
 ---
 
@@ -132,4 +136,5 @@ browser/viewport.py      # CLI viewport — embed query → render 𝔹⁴⁸ ne
 | Relay heartbeat gossip | Periodic RELAY_HEARTBEAT broadcast + last_seen tracking | ✅ Phase 3c shipped |
 | Web ingestion | Ingest pipeline + coordinate store + CLI | ✅ Phase 4a shipped |
 | Semantic embedding | Sentence-transformers + random projection → 𝔹⁴⁸ | ✅ Phase 4b shipped |
+| Batch crawl mode | Recursive crawl with same-domain filtering | ✅ Phase 4c shipped |
 | Legacy cleanup | KBucket/RoutingTable removed | ✅ Done |
