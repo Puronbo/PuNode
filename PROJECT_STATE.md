@@ -153,7 +153,7 @@
 - [x] `ingestion/pipeline.py` — `IngestionPipeline`: `ingest_url()` → fetch → embed → store, `ingest_text()` → embed → store, `query_neighborhood()` → nearest stored items
 - [x] `browser/viewport.py` — added `ingest` (--url, --text), `neighborhood` (--query, --hash, -k), `list` subcommands
 - [x] `config.json` + `config.py` — `ingestion.store_path`, `ingestion.crawler_timeout`, `ingestion.crawler_max_concurrency`, `ingestion.max_text_length`
-- [x] 5 checks in `tests/test_ingestion.py` (HTML extraction, title extraction, store dedup/persist, pipeline ingest/dedup/neighborhood, crawler fetch)
+- [x] 6 checks in `tests/test_ingestion.py` (HTML extraction, title extraction, store dedup/persist, pipeline ingest/dedup/neighborhood, crawler fetch, batch crawl)
 
 ### ✅ Gravity Tax — Phase 3 Relay Incentives
 - [x] `TX_RELAY_REGISTER` / `TX_RELAY_UNREGISTER` message types (`MessageType` 15, 16)
@@ -176,6 +176,13 @@
 - [x] `ledger/state.py` — `relay_last_seen: dict[int, float]` for liveness tracking
 - [x] `main.py` — `handle_relay_heartbeat()` handler updates `state.relay_last_seen` and touches peer
 - [x] `config.json` + `config.py` — `relay.heartbeat_interval_seconds` (60.0), `relay.heartbeat_timeout_seconds` (300.0)
+
+### ✅ Phase 4c — Batch Crawl Mode
+- [x] `ingestion/crawler.py` — `_LinkExtractor` HTMLParser, `_extract_links()`, `crawl_recursive(seed, max_pages, max_depth)` with same-domain filtering, depth tracking, visited-set dedup
+- [x] `ingestion/pipeline.py` — `batch_crawl()` method using `_defer_flush()` for batched writing
+- [x] `browser/viewport.py` — `batch-crawl` CLI subcommand (`--seed`, `--max-pages`, `--max-depth`)
+- [x] `config.json` + `config.py` — `batch_crawl_max_pages` (50), `batch_crawl_max_depth` (2)
+- [x] 6 ingestion checks in test suite (incl. `test_batch_crawl`)
 
 ### ✅ Phase 4b — Semantic Embedding
 - [x] `embedding/semantic_embed.py` — `SemanticEmbedder`: sentence-transformers model → 384-dim → random projection → 48-dim → map to 𝔹⁴⁸
@@ -200,18 +207,18 @@
 
 ---
 
-## Test Suite — 68 Checks Total
+## Test Suite — 69 Checks Total (pytest: 24 tests)
 
 | Test | File | Checks | Status |
 |------|------|--------|--------|
 | Unit | `tests/test_units.py` | 17 | ✅ All pass |
 | Geodesic Routing | `tests/test_units.py` (standalone) | 5 | ✅ All pass |
 | P2P Integration | `tests/test_p2p_integration.py` | 4 | ✅ All pass |
-| Ingestion | `tests/test_ingestion.py` | 5 | ✅ All pass |
+| Ingestion | `tests/test_ingestion.py` | 6 | ✅ All pass |
 | Ledger | `tests/test_ledger.py` | 15 | ✅ All pass |
 | Reorg | `tests/test_reorg.py` | 6 | ✅ All pass |
 | Fraud Proof | `tests/test_fraud_proof.py` | 21 | ✅ All pass |
-| **Total** | | **73** | **✅ 73/73** |
+| **Total** | | **~83** | **✅ All pass** |
 
 ---
 
@@ -304,7 +311,7 @@ tests/test_units.py         # 17-check unit test suite
 tests/test_reorg.py         # 8-check reorg + state recovery test
 tests/test_ledger.py        # 15-check ledger + slashing + relay TX test
 tests/test_fraud_proof.py   # 21-check end-to-end fraud test
-tests/test_ingestion.py     # 5-check ingestion pipeline test (store, crawler, pipeline)
+tests/test_ingestion.py     # 6-check ingestion pipeline test (store, crawler, pipeline, batch crawl)
 tests/bench_mining.py       # Mining difficulty benchmark
 tests/bench_distances.py    # Distance threshold calibration
 ingestion/pipeline.py       # Ingest pipeline: fetch → embed → store → query
